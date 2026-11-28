@@ -33,6 +33,13 @@ export function i2DailyOperationsSnapshot(raw){
  if(!day||!previous||day.day!==dayNumber||previous.day!==dayNumber-1
   ||day.completed<previous.completed||day.backlog<0)
   invalid('jornada no concilia con el motor físico');
+ // Separar pedidos preparados, expedidos y en staging. El balance usa
+ // exclusivamente el ledger observado; pendiente de salida no es stock libre.
+ const flow=[previous.stagingOrders,day.stagingOrders,day.pickedOrders,day.shipped,day.backlog];
+ if(!flow.every(n=>Number.isSafeInteger(n)&&n>=0)
+  ||previous.stagingOrders+day.pickedOrders-day.shipped!==day.stagingOrders
+  ||day.stagingOrders>day.backlog)
+  invalid('flujo diario Picking/Transporte no concilia');
  const known=incidents.filter(e=>e.startDay<=dayNumber);
  const active=day.activeOperationalEvents.map(e=>({
   kind:e.kind,startedDay:e.startDay,
@@ -46,6 +53,10 @@ export function i2DailyOperationsSnapshot(raw){
   day:dayNumber,horizonDays:replay.days,
   newlyShippedOrders:day.shipped,shippedOrdersToDate:day.completed,
   pendingOrders:day.backlog,
+  pickedOrdersToday:day.pickedOrders,
+  stagedOrdersAtClose:day.stagingOrders,
+  unpickedPendingOrders:day.backlog-day.stagingOrders,
+  changeStagedOrders:day.stagingOrders-previous.stagingOrders,
   // KPI gerenciales comparados contra una jornada QUE YA OCURRIÓ.
   // Nunca se leen días futuros. Derivados del ledger físico, sin
   // aplicar acciones nuevas ni contaminar el estado guardado.

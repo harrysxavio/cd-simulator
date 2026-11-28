@@ -130,3 +130,22 @@ test('I2-35.9: radar de hoy contra ayer concilia exactamente con el ledger SKU',
   assert.ok(Object.isFrozen(model));
  }
 });
+
+/** I2-35.8b2a: saldo de preparación y salida, sin anticipar la jornada siguiente. */
+test('I2-35.8b2a: Picking y staging observados concilian con pendientes y expedición',()=>{
+ for(const seed of ['ops-dock-01','ops-quality-01','ops-combined-01']){
+  const state=firstResponse(seed,'wait');
+  const before=JSON.stringify(state);
+  const model=i2DailyOperationsSnapshot(state);
+  const ledger=i2CompareMultiRecovery({state,plans:[state.recoveryConfirmation.actions]}).results[0].comparison.recovered.ledger;
+  const today=ledger[model.day],yesterday=ledger[model.day-1];
+  assert.equal(model.pickedOrdersToday,today.pickedOrders);
+  assert.equal(model.stagedOrdersAtClose,today.stagingOrders);
+  assert.equal(model.changeStagedOrders,today.stagingOrders-yesterday.stagingOrders);
+  assert.equal(yesterday.stagingOrders+model.pickedOrdersToday-model.newlyShippedOrders,model.stagedOrdersAtClose);
+  assert.equal(model.unpickedPendingOrders+model.stagedOrdersAtClose,model.pendingOrders);
+  assert.ok(model.unpickedPendingOrders>=0);
+  assert.equal(JSON.stringify(state),before);
+  assert.ok(!Object.hasOwn(model,'tomorrowPicking'));
+ }
+});
