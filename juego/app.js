@@ -1369,6 +1369,9 @@ function incidentDailyScene(){
     ['En cola de Recepción',model.waitingDockSkuUnits+' SKU'],
     ['Retenidos en Calidad',model.waitingQualitySkuUnits+' SKU'],
     ['Recibidos hoy',model.receivedSkuUnits+' SKU'],
+    ['Preparados hoy (Picking)',model.pickedOrdersToday+' pedidos'],
+    ['Preparados pendientes de salida',model.stagedOrdersAtClose+' pedidos'],
+    ['Pendientes sin preparar',model.unpickedPendingOrders+' pedidos'],
     ...(state.receivingResponse?[['Cupos extra usados en Recepción',
      model.receivingShiftUsedSkuUnits+' SKU']]:[]),
     ...(state.operationalResponse?[['Liberados por línea alternativa',
@@ -1377,6 +1380,7 @@ function incidentDailyScene(){
     node('span',{text:label}),node('strong',{text:String(value)})
    ]))
   ]),
+  p('Nico: un pedido preparado no es un pedido expedido. Si quedan pedidos preparados sin salida, revisa Transporte. Si quedan sin preparar, revisa stock liberado y Picking antes de contratar capacidad. Las colas por sí solas no prueban el cuello de botella.','footnote'),
   ...(model.receivingShiftCostCLP?[section('i2-quality-bridge-reading',[
    node('strong',{text:'Turno extraordinario de Recepción · jornada contratada'}),
    p('Capacidad adicional usada: '+num.format(model.receivingShiftUsedSkuUnits)+

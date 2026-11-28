@@ -34,10 +34,16 @@ test('I2-35.9: el gerente ve cuatro KPI con cambios verificables entre ayer y ho
   assert.match(await radar.innerText(),/RADAR DE JORNADA/);
   assert.equal(await radar.locator('.i2-daily-trend').count(),4);
   assert.match(await radar.innerText(),/desde ayer/);
+  const flow=page.locator('.i2-daily-metrics');
+  assert.match(await flow.innerText(),/Preparados hoy \(Picking\)/);
+  assert.match(await flow.innerText(),/Preparados pendientes de salida/);
+  assert.match(await flow.innerText(),/Pendientes sin preparar/);
+  const flowDay3=await flow.innerText();
   const day3=await radar.innerText();
   const before=await page.evaluate(k=>localStorage.getItem(k),KEY);
   await page.reload({waitUntil:'networkidle'});
   assert.equal(await radar.innerText(),day3);
+  assert.equal(await flow.innerText(),flowDay3);
   assert.equal(await page.evaluate(k=>localStorage.getItem(k),KEY),before);
   await page.locator('#gameNext').click();
   assert.match(await page.locator('#gameScene h1').innerText(),/Jornada 4/);
